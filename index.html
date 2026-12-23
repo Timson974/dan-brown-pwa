@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dan Brown: моя коллекция</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1f2a44">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1d2433;--muted:#6b7280;--accent:#1f2a44;--gold:#b8860b;--line:#e4e0d6;--ok:#2e7d32}
+@media (prefers-color-scheme:dark){:root{--bg:#12161f;--card:#1b2130;--ink:#eceff4;--muted:#9aa4b5;--accent:#c9d4f0;--gold:#e0b84a;--line:#2a3144;--ok:#66bb6a}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:16px;background:#1f2a44;color:#fff}
+header h1{margin:0 0 4px;font-size:20px}
+#stats{font-size:14px;opacity:.85}
+main{max-width:720px;margin:0 auto;padding:12px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+input,select,textarea,button{font:inherit;color:var(--ink)}
+input,select,textarea{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;width:100%}
+#q{flex:1 1 100%}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;cursor:pointer}
+.chip.on{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.card{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;cursor:pointer}
+.cover{width:64px;height:92px;border-radius:6px;background:var(--line);flex:none;object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:28px}
+.card h3{margin:0 0 2px;font-size:17px}
+.meta{color:var(--muted);font-size:13px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.tag{font-size:12px;border:1px solid var(--line);border-radius:6px;padding:2px 6px}
+.tag.ok{border-color:var(--ok);color:var(--ok)}
+.stars{color:var(--gold)}
+dialog{border:none;border-radius:14px;padding:16px;width:min(560px,94vw);background:var(--card);color:var(--ink);max-height:90vh;overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.ed{border:1px solid var(--line);border-radius:10px;padding:8px;margin:8px 0;font-size:14px}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 12px}
+button.pri{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+button.del{color:#c62828}
+footer{text-align:center;padding:16px}
+</style>
+</head>
+<body>
+<header><h1>📚 Dan Brown — моя коллекция</h1><div id="stats"></div></header>
+<main>
+  <div class="bar">
+    <input id="q" type="search" placeholder="Поиск по названию, издательству, ISBN">
+    <button class="chip on" data-f="all">Все</button>
+    <button class="chip" data-f="ru">Русский</button>
+    <button class="chip" data-f="en">English</button>
+    <button class="chip" data-f="kk">Қазақша</button>
+    <button class="chip" data-f="none">Нет издания</button>
+  </div>
+  <div id="list"></div>
+  <footer>
+    <button id="exp">Сохранить копию (JSON)</button>
+    <button id="imp">Загрузить копию</button>
+    <input id="file" type="file" accept="application/json" hidden>
+  </footer>
+</main>
+<dialog id="dlg"></dialog>
+<script>
+const SEED=[
+ {id:'df',title:'Digital Fortress',year:1998,series:'Отдельный роман'},
+ {id:'ad',title:'Angels & Demons',year:2000,series:'Роберт Лэнгдон, 1'},
+ {id:'dp',title:'Deception Point',year:2001,series:'Отдельный роман'},
+ {id:'dv',title:'The Da Vinci Code',year:2003,series:'Роберт Лэнгдон, 2'},
+ {id:'ls',title:'The Lost Symbol',year:2009,series:'Роберт Лэнгдон, 3'},
+ {id:'in',title:'Inferno',year:2013,series:'Роберт Лэнгдон, 4'},
+ {id:'or',title:'Origin',year:2017,series:'Роберт Лэнгдон, 5'},
+ {id:'ss',title:'The Secret of Secrets',year:2025,series:'Роберт Лэнгдон, 6'}
+];
+const LANGS={ru:'Русский',en:'English',kk:'Қазақша'};
+const FORMATS={hard:'Твёрдый переплёт',soft:'Мягкая обложка'};
+const STATUS={none:'Не читал',reading:'Читаю',read:'Прочитал'};
+const KEY='danbrown.v1';
+let state=load(), filter='all', query='';
+
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.books)return s}catch(e){}return{books:{}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){alert('Не удалось сохранить данные в браузере')}}
+function data(id){return state.books[id]||(state.books[id]={status:'none',rating:0,notes:'',editions:[]})}
+function h(tag,attrs,...kids){const e=document.createElement(tag);for(const k in(attrs||{})){if(k==='class')e.className=attrs[k];else if(k.startsWith('on'))e.addEventListener(k.slice(2),attrs[k]);else if(attrs[k]!==undefined&&attrs[k]!==null)e.setAttribute(k,attrs[k])}for(const c of kids.flat()){if(c==null)continue;e.append(c.nodeType?c:document.createTextNode(c))}return e}
+function stars(n){return '★'.repeat(n)+'☆'.repeat(5-n)}
+function coverUrl(b){const d=data(b.id);const ed=d.editions.find(e=>e.isbn);return ed?'https://covers.openlibrary.org/b/isbn/'+encodeURIComponent(ed.isbn.replace(/[^0-9Xx]/g,''))+'-M.jpg?default=false':null}
+
+function matches(b){
+  const d=data(b.id);
+  if(filter==='none'&&d.editions.length)return false;
+  if(['ru','en','kk'].includes(filter)&&!d.editions.some(e=>e.lang===filter))return false;
+  if(query){const t=(b.title+' '+d.editions.map(e=>[e.publisher,e.isbn,e.year].join(' ')).join(' ')).toLowerCase();if(!t.includes(query))return false}
+  return true;
+}
+function render(){
+  const owned=SEED.filter(b=>data(b.id).editions.length).length;
+  const eds=SEED.reduce((n,b)=>n+data(b.id).editions.length,0);
+  const read=SEED.filter(b=>data(b.id).status==='read').length;
+  document.getElementById('stats').textContent=`В коллекции ${owned} из ${SEED.length} романов · изданий: ${eds} · прочитано: ${read}`;
+  const list=document.getElementById('list');list.replaceChildren();
+  const items=SEED.filter(matches);
+  if(!items.length)list.append(h('p',{class:'meta'},'Ничего не найдено.'));
+  for(const b of items){
+    const d=data(b.id);const url=coverUrl(b);
+    const cover=h('div',{class:'cover'},'📖');
+    if(url){const img=h('img',{class:'cover',alt:'',src:url});img.onerror=()=>img.replaceWith(h('div',{class:'cover'},'📖'));cover.replaceWith(img);var cv=img}
+    const langs=[...new Set(d.editions.map(e=>e.lang))].map(l=>h('span',{class:'tag ok'},LANGS[l]));
+    const card=h('div',{class:'card',onclick:()=>openBook(b)},
+      url?cv:cover,
+      h('div',null,
+        h('h3',null,b.title),
+        h('div',{class:'meta'},`${b.year} · ${b.series}`),
+        h('div',{class:'tags'},langs.length?langs:h('span',{class:'tag'},'Нет издания'),h('span',{class:'tag'},STATUS[d.status]),d.rating?h('span',{class:'tag stars'},stars(d.rating)):null)
+      ));
+    list.append(card);
+  }
+}
+function openBook(b){
+  const d=data(b.id);const dlg=document.getElementById('dlg');
+  const st=h('select',{onchange:e=>{d.status=e.target.value;save();render()}},Object.entries(STATUS).map(([k,v])=>h('option',{value:k,...(d.status===k?{selected:''}:{})},v)));
+  const rt=h('select',{onchange:e=>{d.rating=+e.target.value;save();render()}},[0,1,2,3,4,5].map(n=>h('option',{value:n,...(d.rating===n?{selected:''}:{})},n?stars(n):'Без оценки')));
+  const notes=h('textarea',{rows:3,placeholder:'Заметки: где куплена, подпись, состояние…',onchange:e=>{d.notes=e.target.value;save()}});notes.value=d.notes||'';
+  const edBox=h('div');
+  function drawEds(){
+    edBox.replaceChildren();
+    if(!d.editions.length)edBox.append(h('p',{class:'meta'},'Изданий пока нет. Добавь своё ниже.'));
+    d.editions.forEach((e,i)=>edBox.append(h('div',{class:'ed'},
+      h('b',null,`${LANGS[e.lang]} · ${FORMATS[e.format]}`),
+      h('div',{class:'meta'},[e.publisher,e.year,e.isbn&&('ISBN '+e.isbn)].filter(Boolean).join(' · ')||'без подробностей'),
+      h('button',{class:'del',onclick:()=>{if(confirm('Удалить это издание?')){d.editions.splice(i,1);save();drawEds();render()}}},'Удалить'))));
+  }
+  drawEds();
+  const f={lang:h('select',null,Object.entries(LANGS).map(([k,v])=>h('option',{value:k},v))),
+    format:h('select',null,Object.entries(FORMATS).map(([k,v])=>h('option',{value:k},v))),
+    publisher:h('input',{placeholder:'Издательство'}),year:h('input',{placeholder:'Год',inputmode:'numeric'}),isbn:h('input',{placeholder:'ISBN',inputmode:'numeric'})};
+  const add=h('button',{class:'pri',onclick:()=>{
+    d.editions.push({lang:f.lang.value,format:f.format.value,publisher:f.publisher.value.trim(),year:f.year.value.trim(),isbn:f.isbn.value.trim()});
+    save();f.publisher.value=f.year.value=f.isbn.value='';drawEds();render()}},'Добавить издание');
+  dlg.replaceChildren(
+    h('h2',null,b.title),h('div',{class:'meta'},`${b.year} · ${b.series}`),
+    h('label',null,'Статус'),st,h('label',null,'Оценка'),rt,
+    h('label',null,'Мои издания'),edBox,
+    h('label',null,'Добавить издание'),h('div',{class:'row'},f.lang,f.format),f.publisher,h('div',{class:'row'},f.year,f.isbn),h('p',null,add),
+    h('label',null,'Заметки'),notes,
+    h('p',null,h('button',{onclick:()=>dlg.close()},'Закрыть')));
+  dlg.showModal();
+}
+document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{filter=c.dataset.f;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c));render()}));
+document.getElementById('q').addEventListener('input',e=>{query=e.target.value.trim().toLowerCase();render()});
+document.getElementById('exp').addEventListener('click',()=>{
+  const a=h('a',{href:URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'})),download:'danbrown-collection.json'});a.click();URL.revokeObjectURL(a.href)});
+document.getElementById('imp').addEventListener('click',()=>document.getElementById('file').click());
+document.getElementById('file').addEventListener('change',e=>{
+  const fl=e.target.files[0];if(!fl)return;const r=new FileReader();
+  r.onload=()=>{try{const s=JSON.parse(r.result);if(!s.books)throw 0;if(confirm('Заменить текущие данные загруженной копией?')){state=s;save();render()}}catch(x){alert('Файл не похож на копию коллекции')}};r.readAsText(fl);e.target.value=''});
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
