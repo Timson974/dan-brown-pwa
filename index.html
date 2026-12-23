@@ -76,7 +76,7 @@ const SEED=[
  {id:'ss',title:'The Secret of Secrets',year:2025,series:'Роберт Лэнгдон, 6',icon:'🧠',c:['#134e5e','#71b280']}
 ];
 const LANGS={ru:'Русский',en:'English',kk:'Қазақша'};
-const FORMATS={hard:'Твёрдый переплёт',soft:'Мягкая обложка',ebook:'Электронная книга'};
+const FORMATS={hard:'Твёрдый переплёт',soft:'Мягкая обложка'};
 const STATUS={none:'Не читал',reading:'Читаю',read:'Прочитал'};
 const KEY='danbrown.v1';
 let state=load(), filter='all', query='';
@@ -99,6 +99,22 @@ function resizeImage(file,cb){
     const max=420,k=Math.min(1,max/Math.max(im.width,im.height));
     const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
     c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',0.75))};im.onerror=()=>alert('Не удалось прочитать фото');im.src=r.result};r.readAsDataURL(file);
+}
+function guessLang(isbn){const d=isbn.replace(/[^0-9]/g,'');if(d.startsWith('9785'))return'ru';if(d.startsWith('978601')||d.startsWith('9789965'))return'kk';if(d.startsWith('9780')||d.startsWith('9781'))return'en';return null}
+async function lookupIsbn(isbn){
+  const clean=isbn.replace(/[^0-9Xx]/g,'');
+  const r=await fetch('https://openlibrary.org/api/books?bibkeys=ISBN:'+clean+'&format=json&jscmd=data');
+  const j=await r.json();const b=j['ISBN:'+clean];if(!b)return null;
+  return{title:b.title||'',publisher:(b.publishers&&b.publishers[0]&&b.publishers[0].name)||'',year:((b.publish_date||'').match(/\d{4}/)||[''])[0]};
+}
+async function scanBarcode(done,msg){
+  const det=new BarcodeDetector({formats:['ean_13']});let stream;
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})}catch(e){msg.textContent='Нет доступа к камере';return}
+  const v=h('video',{playsinline:'',autoplay:'',muted:'',style:'width:100%;border-radius:10px;margin-top:8px'});v.srcObject=stream;
+  const stop=()=>{stream.getTracks().forEach(t=>t.stop());v.remove();cancel.remove()};
+  const cancel=h('button',{onclick:stop},'Отмена');
+  msg.after(v,cancel);try{await v.play()}catch(e){}
+  const tick=async()=>{if(!v.isConnected)return;try{const r=await det.detect(v);const c=r.find(x=>/^97[89]/.test(x.rawValue));if(c){stop();done(c.rawValue);return}}catch(e){}setTimeout(tick,300)};tick();
 }
 function coverUrl(b){const d=data(b.id);const ed=d.editions.find(e=>e.isbn);return ed?'https://covers.openlibrary.org/b/isbn/'+encodeURIComponent(ed.isbn.replace(/[^0-9Xx]/g,''))+'-M.jpg?default=false':null}
 
@@ -158,6 +174,18 @@ function openBook(b){
   const f={lang:h('select',null,Object.entries(LANGS).map(([k,v])=>h('option',{value:k},v))),
     format:h('select',null,Object.entries(FORMATS).map(([k,v])=>h('option',{value:k},v))),
     publisher:h('input',{placeholder:'Издательство'}),year:h('input',{placeholder:'Год',inputmode:'numeric'}),isbn:h('input',{placeholder:'ISBN',inputmode:'numeric'})};
+  const msg=h('div',{class:'meta'});
+  const find=h('button',{onclick:async()=>{
+    const v=f.isbn.value.trim();if(!v){msg.textContent='Сначала введи ISBN (он на штрихкоде и на обороте титула).';return}
+    const g=guessLang(v);if(g)f.lang.value=g;
+    msg.textContent='Ищу…';
+    try{const r=await lookupIsbn(v);
+      if(!r){msg.textContent='В Open Library нет этого ISBN. Введи издательство и год вручную (они на обороте титульного листа).';return}
+      if(r.publisher)f.publisher.value=r.publisher;if(r.year)f.year.value=r.year;
+      msg.textContent='Найдено: '+(r.title||'без названия')+'. Проверь данные и нажми «Добавить издание».';
+    }catch(e){msg.textContent='Нет интернета или сервис недоступен.'}
+  }},'🔎 Найти по ISBN');
+  const scan=('BarcodeDetector' in window&&navigator.mediaDevices)?h('button',{onclick:()=>scanBarcode(code=>{f.isbn.value=code;find.click()},msg)},'📷 Штрихкод'):null;
   const add=h('button',{class:'pri',onclick:()=>{
     d.editions.push({lang:f.lang.value,format:f.format.value,publisher:f.publisher.value.trim(),year:f.year.value.trim(),isbn:f.isbn.value.trim()});
     save();f.publisher.value=f.year.value=f.isbn.value='';drawEds();render()}},'Добавить издание');
@@ -166,7 +194,7 @@ function openBook(b){
     h('label',null,'Фото моей обложки'),photoBox,
     h('label',null,'Статус'),st,h('label',null,'Оценка'),rt,
     h('label',null,'Мои издания'),edBox,
-    h('label',null,'Добавить издание'),h('div',{class:'row'},f.lang,f.format),f.publisher,h('div',{class:'row'},f.year,f.isbn),h('p',null,add),
+    h('label',null,'Добавить издание'),h('div',{class:'row'},f.lang,f.format),f.publisher,h('div',{class:'row'},f.year,f.isbn),h('div',{class:'row'},find,scan),msg,h('p',null,add),
     h('label',null,'Заметки'),notes,
     h('p',null,h('button',{onclick:()=>dlg.close()},'Закрыть')));
   dlg.showModal();
