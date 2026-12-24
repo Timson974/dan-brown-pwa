@@ -43,46 +43,131 @@ button.del{color:#c62828}
 .ph small{font-size:9px;font-weight:600;letter-spacing:.3px;opacity:.9;line-height:1.15}
 .big{width:100%;height:auto;max-height:260px;border-radius:10px;object-fit:contain;background:var(--line)}
 footer{text-align:center;padding:16px}
+
+header{background:linear-gradient(135deg,#1f2a44,#3b2f5e)!important;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.card{transition:transform .15s,box-shadow .15s}.card:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.12)}
+.cover{box-shadow:0 3px 8px rgba(0,0,0,.3)}
+.hero{border-radius:12px;padding:16px;color:#fff;margin:-4px 0 8px}.hero h2{margin:0 0 4px}.hero .meta{color:#ffffffcc}
+.sec{margin:16px 0 6px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
+.sum{line-height:1.5;margin:0}
+.chars{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.ch{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px}
+.av{width:38px;height:38px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:14px}
+.ch b{font-size:13px;display:block}.ch span{font-size:12px;color:var(--muted)}
+.links{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.links a{color:var(--accent);border:1px solid var(--line);border-radius:8px;padding:6px 10px;text-decoration:none;font-size:14px}
+.tl{font-size:13px;color:var(--muted);font-style:italic;margin:2px 0 0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}.lang{display:flex;gap:4px}.lang button{background:#ffffff1f;color:#fff;border:1px solid #ffffff55;padding:4px 9px;border-radius:999px;font-size:13px}.lang button.on{background:#fff;color:#1f2a44;font-weight:700}
 </style>
 </head>
 <body>
-<header><h1>📚 Dan Brown — моя коллекция</h1><div id="stats"></div></header>
+<header><div class="top"><h1 id="h1">📚</h1><div class="lang" id="lang"><button data-l="ru">RU</button><button data-l="en">EN</button><button data-l="kk">ҚАЗ</button></div></div><div id="stats"></div></header>
 <main>
   <div class="bar">
-    <input id="q" type="search" placeholder="Поиск по названию, издательству, ISBN">
-    <button class="chip on" data-f="all">Все</button>
+    <input id="q" type="search">
+    <button class="chip on" data-f="all" id="c_all">Все</button>
     <button class="chip" data-f="ru">Русский</button>
     <button class="chip" data-f="en">English</button>
     <button class="chip" data-f="kk">Қазақша</button>
-    <button class="chip" data-f="none">Нет издания</button>
+    <button class="chip" data-f="none" id="c_none">Нет издания</button>
   </div>
   <div id="list"></div>
   <footer>
-    <button id="exp">Сохранить копию (JSON)</button>
-    <button id="imp">Загрузить копию</button>
+    <button id="exp"></button>
+    <button id="imp"></button>
     <input id="file" type="file" accept="application/json" hidden>
   </footer>
 </main>
 <dialog id="dlg"></dialog>
 <script>
+const INFO_RU={
+df:{tl:'Код, который нельзя взломать',sum:'Главный суперкомпьютер АНБ впервые сталкивается с шифром, который не может вскрыть. Криптограф Сьюзан Флетчер узнаёт, что за этим стоит создатель шифра Энсей Танкадо, и что разведка страны оказалась заложницей кода. Гонка идёт от штаб-квартиры АНБ до Севильи.',ch:[['Сьюзан Флетчер','криптограф АНБ'],['Дэвид Беккер','преподаватель, жених Сьюзан'],['Энсей Танкадо','создатель шифра'],['Тревор Стратмор','заместитель директора АНБ']]},
+ad:{tl:'Заговор против Ватикана',sum:'В ЦЕРНе убит учёный, а на его груди выжжен загадочный символ. Гарвардский профессор Роберт Лэнгдон должен расшифровать цепочку древних знаков, пока в Ватикане собирается конклав. Время ограничено: где-то в городе отсчитывает секунды бомба.',ch:[['Роберт Лэнгдон','профессор символогии'],['Виттория Ветра','учёный ЦЕРНа'],['Леонардо Ветра','убитый физик'],['Карло Вентреска','камерленго Ватикана']]},
+dp:{tl:'Открытие, которое меняет всё',sum:'Аналитик разведки Рэйчел Секстон по просьбе президента проверяет находку НАСА, обнаруженную во льдах Арктики. Вместе с учёным Майклом Толландом она находит следы обмана, и теперь за ними охотятся те, кому правда невыгодна.',ch:[['Рэйчел Секстон','аналитик НРУ'],['Майкл Толланд','океанограф'],['Закари Харни','президент США'],['Седжвик Секстон','сенатор']]},
+dv:{tl:'Тайна, спрятанная в искусстве',sum:'В Лувре убит старший куратор. Рядом с телом остались шифры, и полиция вызывает Роберта Лэнгдона. Вместе с криптологом Софи Невё он идёт по следу, который ведёт к работам Леонардо да Винчи и к загадке, скрытой в истории.',ch:[['Роберт Лэнгдон','профессор символогии'],['Софи Неве','криптолог'],['Жак Соньер','куратор Лувра'],['Ли Тибинг','историк-исследователь'],['Бёзу Фаш','капитан полиции']]},
+ls:{tl:'Что потеряно, будет найдено',sum:'Лэнгдона приглашают в Вашингтон прочитать лекцию, но в Капитолии его ждёт жуткая находка. Похищен его наставник Питер Соломон, и чтобы спасти его, Лэнгдону приходится пройти по масонским тайнам Вашингтона.',ch:[['Роберт Лэнгдон','профессор символогии'],['Питер Соломон','масон, филантроп'],['Кэтрин Соломон','учёный-нойетик'],['Мэл\'ах','похититель']]},
+in:{tl:'Данте, Флоренция и обратный отсчёт',sum:'Лэнгдон приходит в себя в больнице во Флоренции и не помнит, как там оказался. За ним охотятся, а единственная зацепка связана с «Божественной комедией» Данте. Чтобы разобраться, ему приходится бежать по городу и решать загадки, пока время истекает.',ch:[['Роберт Лэнгдон','профессор символогии'],['Сиенна Брукс','врач'],['Бертран Цобрист','биохимик-миллиардер'],['Элизабет Синскей','глава ВОЗ']]},
+or:{tl:'Откуда мы и куда идём',sum:'Футуролог Эдмонд Кирш собирается объявить открытие, которое перевернёт представления о происхождении человека. Презентация в Бильбао заканчивается трагедией, и Лэнгдон с директором музея бросаются по следу в Барселону, где им помогает искусственный интеллект.',ch:[['Роберт Лэнгдон','профессор символогии'],['Эдмонд Кирш','футуролог'],['Амбра Видаль','директор музея'],['Уинстон','искусственный интеллект']]},
+ss:{tl:'Тайны Праги',sum:'Лэнгдон сопровождает Кэтрин Соломон в Прагу на её лекцию, но Кэтрин бесследно исчезает из гостиничного номера. В старом и опасном городе, полном легенд, Лэнгдону приходится сражаться с неизвестными силами, чтобы вернуть ту, кого он любит.',ch:[['Роберт Лэнгдон','профессор символогии'],['Кэтрин Соломон','учёный, лектор']]}
+};
+const INFO_EN={
+df:{tl:'A code nobody can break',sum:'The NSA\'s supercomputer meets a cipher it cannot crack. Cryptographer Susan Fletcher learns that its creator, Ensei Tankado, has put the nation\'s intelligence at the mercy of a single code. The race runs from NSA headquarters to Seville.',ch:[['Susan Fletcher','NSA cryptographer'],['David Becker','teacher, Susan\'s fiancé'],['Ensei Tankado','creator of the cipher'],['Trevor Strathmore','NSA deputy director']]},
+ad:{tl:'A plot against the Vatican',sum:'A scientist is murdered at CERN with a strange symbol burned into his chest. Harvard professor Robert Langdon must follow a trail of ancient symbols while the conclave gathers in the Vatican, and a bomb counts down somewhere in the city.',ch:[['Robert Langdon','symbologist'],['Vittoria Vetra','CERN scientist'],['Leonardo Vetra','murdered physicist'],['Carlo Ventresca','Vatican camerlengo']]},
+dp:{tl:'A discovery that changes everything',sum:'Intelligence analyst Rachel Sexton is asked by the President to verify a NASA find made in the Arctic ice. With scientist Michael Tolland she finds signs of deception, and now powerful people want them silenced.',ch:[['Rachel Sexton','NRO analyst'],['Michael Tolland','oceanographer'],['Zachary Herney','US President'],['Sedgewick Sexton','senator']]},
+dv:{tl:'A secret hidden in art',sum:'The curator of the Louvre is murdered, leaving codes beside his body. Robert Langdon is called in, and with cryptologist Sophie Neveu he follows a trail through the works of Leonardo da Vinci toward an age-old mystery.',ch:[['Robert Langdon','symbologist'],['Sophie Neveu','cryptologist'],['Jacques Saunière','Louvre curator'],['Leigh Teabing','historian'],['Bezu Fache','police captain']]},
+ls:{tl:'What was lost will be found',sum:'Langdon is invited to Washington to give a lecture, but a shocking discovery awaits him in the Capitol. His mentor Peter Solomon has been kidnapped, and to save him Langdon must follow the Masonic secrets of the city.',ch:[['Robert Langdon','symbologist'],['Peter Solomon','mason, philanthropist'],['Katherine Solomon','noetic scientist'],['Mal\'akh','the kidnapper']]},
+in:{tl:'Dante, Florence and a ticking clock',sum:'Langdon wakes in a Florence hospital with no memory of how he got there. Someone is hunting him, and his only clue is tied to Dante\'s Divine Comedy. He must run across the city and solve riddles before time runs out.',ch:[['Robert Langdon','symbologist'],['Sienna Brooks','doctor'],['Bertrand Zobrist','billionaire biochemist'],['Elizabeth Sinskey','head of the WHO']]},
+or:{tl:'Where do we come from, where are we going',sum:'Futurist Edmond Kirsch is about to announce a discovery that will upend ideas about human origins. His presentation in Bilbao ends in tragedy, and Langdon races to Barcelona with a museum director, helped by an artificial intelligence.',ch:[['Robert Langdon','symbologist'],['Edmond Kirsch','futurist'],['Ambra Vidal','museum director'],['Winston','artificial intelligence']]},
+ss:{tl:'The secrets of Prague',sum:'Langdon accompanies Katherine Solomon to Prague for her lecture, but she vanishes without trace from their hotel room. In an old and dangerous city full of legends, he must battle unknown forces to recover the woman he loves.',ch:[['Robert Langdon','symbologist'],['Katherine Solomon','scientist, lecturer']]}
+};
+const INFO_KK={
+df:{tl:'Ешкім бұза алмайтын код',sum:'АҰҚ суперкомпьютері бұзуға келмейтін шифрға тап болады. Криптограф Сьюзан Флетчер шифрды жасаған Энсей Танкадо бүкіл ел барлауын бір кодтың ырқына тәуелді еткенін біледі. Бәйге АҰҚ штаб-пәтерінен Севильяға дейін созылады.',ch:[['Сьюзан Флетчер','АҰҚ криптографы'],['Дэвид Беккер','оқытушы, Сьюзанның жігіті'],['Энсей Танкадо','шифрды жасаушы'],['Тревор Стратмор','АҰҚ директорының орынбасары']]},
+ad:{tl:'Ватиканға қарсы қастандық',sum:'ЦЕРН-де ғалым өлтіріліп, кеудесіне жұмбақ белгі басылған. Гарвард профессоры Роберт Лэнгдон ежелгі белгілердің ізімен жүруі керек, ал Ватиканда конклав жиналып жатыр, қалада бір жерде бомба санап тұр.',ch:[['Роберт Лэнгдон','симвология профессоры'],['Виттория Ветра','ЦЕРН ғалымы'],['Леонардо Ветра','өлтірілген физик'],['Карло Вентреска','Ватикан камерленгосы']]},
+dp:{tl:'Бәрін өзгертетін жаңалық',sum:'Барлау талдаушысы Рэйчел Секстонды президент Арктика мұзынан табылған НАСА жаңалығын тексеруге шақырады. Ғалым Майкл Толландпен бірге ол алдаудың ізін табады, енді олардың аузын жаптырғысы келетіндер бар.',ch:[['Рэйчел Секстон','НРУ талдаушысы'],['Майкл Толланд','океанограф'],['Закари Харни','АҚШ президенті'],['Седжвик Секстон','сенатор']]},
+dv:{tl:'Өнерде жасырылған құпия',sum:'Лувр кураторы өлтіріліп, денесінің жанынан шифрлар қалады. Роберт Лэнгдон шақырылады, ол криптолог Софи Невёмен бірге Леонардо да Винчи еңбектері арқылы ежелгі жұмбаққа апаратын із қуады.',ch:[['Роберт Лэнгдон','симвология профессоры'],['Софи Неве','криптолог'],['Жак Соньер','Лувр кураторы'],['Ли Тибинг','тарихшы-зерттеуші'],['Безу Фаш','полиция капитаны']]},
+ls:{tl:'Жоғалған нәрсе табылады',sum:'Лэнгдонды Вашингтонға дәріс оқуға шақырады, бірақ Капитолийде оны қорқынышты жаңалық күтіп тұр. Оның ұстазы Питер Соломон ұрланған, оны құтқару үшін Лэнгдон қаланың масондық құпияларымен жүруі керек.',ch:[['Роберт Лэнгдон','симвология профессоры'],['Питер Соломон','масон, қайырымдылық жасаушы'],['Кэтрин Соломон','ноэтика ғалымы'],['Мал\'ах','ұрлаушы']]},
+in:{tl:'Данте, Флоренция және кері санақ',sum:'Лэнгдон Флоренциядағы ауруханада есін жияды, бірақ қалай келгенін есіне түсіре алмайды. Оны аңдып жүр, жалғыз ұшқыны Дантенің «Құдіретті комедиясына» байланысты. Уақыт біткенше қаланы аралап, жұмбақтарды шешуі керек.',ch:[['Роберт Лэнгдон','симвология профессоры'],['Сиенна Брукс','дәрігер'],['Бертран Цобрист','миллиардер биохимик'],['Элизабет Синскей','ДДҰ басшысы']]},
+or:{tl:'Біз қайдан келдік, қайда барамыз',sum:'Футуролог Эдмонд Кирш адамзаттың шығу тегі туралы түсінікті өзгертетін жаңалығын жариялағалы тұр. Бильбаодағы таныстырылым қайғымен аяқталады, Лэнгдон мұражай директорымен Барселонаға асығады, оларға жасанды интеллект көмектеседі.',ch:[['Роберт Лэнгдон','симвология профессоры'],['Эдмонд Кирш','футуролог'],['Амбра Видаль','мұражай директоры'],['Уинстон','жасанды интеллект']]},
+ss:{tl:'Прага құпиялары',sum:'Лэнгдон Кэтрин Соломонды Прагаға дәріске ілесіп барады, бірақ Кэтрин қонақүй бөлмесінен із-түзсіз жоғалады. Аңыздарға толы көне әрі қауіпті қалада Лэнгдон өзі сүйген әйелді қайтару үшін белгісіз күштермен күресуі керек.',ch:[['Роберт Лэнгдон','симвология профессоры'],['Кэтрин Соломон','ғалым, дәріскер']]}
+};
+const INFO_L={ru:INFO_RU,en:INFO_EN,kk:INFO_KK};
+const AUTH={
+ru:{name:'Дэн Браун',bio:'Американский писатель, родился 22 июня 1964 года в Эксетере (Нью-Гэмпшир). Автор триллеров о Роберте Лэнгдоне и отдельных романов, которые вышли огромными тиражами.',links:[['Сайт автора','https://danbrown.com'],['Википедия','https://ru.wikipedia.org/wiki/Браун,_Дэн']]},
+en:{name:'Dan Brown',bio:'American author, born 22 June 1964 in Exeter, New Hampshire. Writer of the Robert Langdon thrillers and several standalone novels that have sold in huge numbers.',links:[['Author website','https://danbrown.com'],['Wikipedia','https://en.wikipedia.org/wiki/Dan_Brown']]},
+kk:{name:'Дэн Браун',bio:'Америкалық жазушы, 1964 жылы 22 маусымда Нью-Гэмпшир штатының Эксетер қаласында туған. Роберт Лэнгдон туралы триллерлердің және жеке романдардың авторы, кітаптары миллиондаған данамен таралған.',links:[['Автор сайты','https://danbrown.com'],['Уикипедия (ағылш.)','https://en.wikipedia.org/wiki/Dan_Brown']]}
+};
+function info(b){return INFO_L[UL][b.id]}
+const I18N={
+ru:{title:'Dan Brown — моя коллекция',search:'Поиск по названию, издательству, ISBN',all:'Все',none:'Нет издания',exp:'Сохранить копию (JSON)',imp:'Загрузить копию',
+ stats:(a,b,c,d)=>`В коллекции ${a} из ${b} романов · изданий: ${c} · прочитано: ${d}`,nothing:'Ничего нет.',notfound:'Ничего не найдено. Фильтр показывает только те издания, которые ты добавил в карточке книги (нажми на книгу и выбери «Добавить издание»).',
+ standalone:'Отдельный роман',langdon:'Роберт Лэнгдон',hard:'Твёрдый переплёт',soft:'Мягкая обложка',s_none:'Не читал',s_reading:'Читаю',s_read:'Прочитал',
+ noRating:'Без оценки',notesPh:'Заметки: где куплена, подпись, состояние…',photoRepl:'Заменить фото',photoPick:'Сфотографировать или выбрать',photoDel:'Убрать фото',
+ noEds:'Изданий пока нет. Добавь своё ниже.',noDetails:'без подробностей',delEd:'Удалить',delConfirm:'Удалить это издание?',pub:'Издательство',year:'Год',
+ needIsbn:'Сначала введи ISBN (он на штрихкоде и на обороте титула).',searching:'Ищу…',notIn:'В Open Library нет этого ISBN. Введи издательство и год вручную (они на обороте титульного листа).',
+ found:t=>'Найдено: '+(t||'без названия')+'. Проверь данные и нажми «Добавить издание».',noNet:'Нет интернета или сервис недоступен.',find:'🔎 Найти по ISBN',scan:'📷 Штрихкод',add:'Добавить издание',
+ about:'О чём книга',chars:'Герои',author:'Автор',mine:'Моя копия',lPhoto:'Фото моей обложки',lStatus:'Статус',lRating:'Оценка',lEds:'Мои издания',lAdd:'Добавить издание',lNotes:'Заметки',close:'Закрыть',
+ saveFail:'Не удалось сохранить данные в браузере',photoFail:'Не удалось прочитать фото',noCam:'Нет доступа к камере',cancel:'Отмена',impConfirm:'Заменить текущие данные загруженной копией?',impBad:'Файл не похож на копию коллекции'},
+en:{title:'Dan Brown — my collection',search:'Search by title, publisher, ISBN',all:'All',none:'No edition',exp:'Save backup (JSON)',imp:'Load backup',
+ stats:(a,b,c,d)=>`In collection: ${a} of ${b} novels · editions: ${c} · read: ${d}`,nothing:'Nothing here.',notfound:'Nothing found. The filter shows only editions you have added in the book card (tap a book and choose “Add edition”).',
+ standalone:'Standalone novel',langdon:'Robert Langdon',hard:'Hardcover',soft:'Paperback',s_none:'Not read',s_reading:'Reading',s_read:'Read',
+ noRating:'No rating',notesPh:'Notes: where bought, signature, condition…',photoRepl:'Replace photo',photoPick:'Take or choose a photo',photoDel:'Remove photo',
+ noEds:'No editions yet. Add yours below.',noDetails:'no details',delEd:'Delete',delConfirm:'Delete this edition?',pub:'Publisher',year:'Year',
+ needIsbn:'Enter an ISBN first (on the barcode and the back of the title page).',searching:'Searching…',notIn:'Open Library does not know this ISBN. Enter publisher and year by hand (they are on the back of the title page).',
+ found:t=>'Found: '+(t||'untitled')+'. Check the details and press “Add edition”.',noNet:'No internet or the service is unavailable.',find:'🔎 Find by ISBN',scan:'📷 Barcode',add:'Add edition',
+ about:'About the book',chars:'Characters',author:'Author',mine:'My copy',lPhoto:'Photo of my cover',lStatus:'Status',lRating:'Rating',lEds:'My editions',lAdd:'Add edition',lNotes:'Notes',close:'Close',
+ saveFail:'Could not save data in the browser',photoFail:'Could not read the photo',noCam:'No camera access',cancel:'Cancel',impConfirm:'Replace current data with the loaded backup?',impBad:'This file does not look like a collection backup'},
+kk:{title:'Dan Brown — менің жинағым',search:'Атауы, баспасы, ISBN бойынша іздеу',all:'Барлығы',none:'Басылымы жоқ',exp:'Көшірмені сақтау (JSON)',imp:'Көшірмені жүктеу',
+ stats:(a,b,c,d)=>`Жинақта ${b} романның ${a}-і · басылымдар: ${c} · оқылғаны: ${d}`,nothing:'Ештеңе жоқ.',notfound:'Ештеңе табылмады. Сүзгі тек кітап карточкасында өзің қосқан басылымдарды көрсетеді (кітапты басып, «Басылым қосу» таңда).',
+ standalone:'Жеке роман',langdon:'Роберт Лэнгдон',hard:'Қатты мұқаба',soft:'Жұмсақ мұқаба',s_none:'Оқымаған',s_reading:'Оқып жатырмын',s_read:'Оқыдым',
+ noRating:'Бағасыз',notesPh:'Жазбалар: қайдан алынды, қолтаңба, күйі…',photoRepl:'Фотоны ауыстыру',photoPick:'Суретке түсіру немесе таңдау',photoDel:'Фотоны жою',
+ noEds:'Басылым әлі жоқ. Өзіңдікін төменнен қос.',noDetails:'мәліметсіз',delEd:'Жою',delConfirm:'Бұл басылымды жою керек пе?',pub:'Баспа',year:'Жыл',
+ needIsbn:'Алдымен ISBN енгіз (штрихкодта және титул бетінің сыртында).',searching:'Іздеудемін…',notIn:'Open Library-де бұл ISBN жоқ. Баспа мен жылды қолмен енгіз (титул бетінің сыртында).',
+ found:t=>'Табылды: '+(t||'атаусыз')+'. Деректерді тексеріп, «Басылым қосу» батырмасын бас.',noNet:'Интернет жоқ немесе қызмет қолжетімсіз.',find:'🔎 ISBN бойынша іздеу',scan:'📷 Штрихкод',add:'Басылым қосу',
+ about:'Кітап туралы',chars:'Кейіпкерлер',author:'Автор',mine:'Менің данам',lPhoto:'Мұқабамның фотосы',lStatus:'Күйі',lRating:'Баға',lEds:'Менің басылымдарым',lAdd:'Басылым қосу',lNotes:'Жазбалар',close:'Жабу',
+ saveFail:'Деректерді браузерге сақтау мүмкін болмады',photoFail:'Фотоны оқу мүмкін болмады',noCam:'Камераға қолжетім жоқ',cancel:'Бас тарту',impConfirm:'Ағымдағы деректерді жүктелген көшірмемен ауыстыру керек пе?',impBad:'Файл жинақ көшірмесіне ұқсамайды'}
+};
+let UL='ru';try{UL=localStorage.getItem('danbrown.ui')||'ru'}catch(e){}
+const t=k=>I18N[UL][k];
+const seriesTxt=b=>b.ser?`${t('langdon')}, ${b.ser}`:t('standalone');
+let FORMATS,STATUS;
+function dicts(){FORMATS={hard:t('hard'),soft:t('soft')};STATUS={none:t('s_none'),reading:t('s_reading'),read:t('s_read')}}
+dicts();
+function avatar(n){let x=0;for(const c of n)x=(x*31+c.charCodeAt(0))%360;const ini=n.split(' ').map(w=>w[0]).slice(0,2).join('');return h('div',{class:'av',style:`background:hsl(${x} 45% 38%)`},ini)}
 const SEED=[
- {id:'df',title:'Digital Fortress',year:1998,series:'Отдельный роман',icon:'🔐',c:['#0f2027','#2c5364']},
- {id:'ad',title:'Angels & Demons',year:2000,series:'Роберт Лэнгдон, 1',icon:'⚛️',c:['#42275a','#734b6d']},
- {id:'dp',title:'Deception Point',year:2001,series:'Отдельный роман',icon:'🧊',c:['#1d4350','#a43931']},
- {id:'dv',title:'The Da Vinci Code',year:2003,series:'Роберт Лэнгдон, 2',icon:'🗝️',c:['#3a1c71','#d76d77']},
- {id:'ls',title:'The Lost Symbol',year:2009,series:'Роберт Лэнгдон, 3',icon:'🔺',c:['#232526','#8a6d3b']},
- {id:'in',title:'Inferno',year:2013,series:'Роберт Лэнгдон, 4',icon:'🔥',c:['#7f1d1d','#e65c00']},
- {id:'or',title:'Origin',year:2017,series:'Роберт Лэнгдон, 5',icon:'🤖',c:['#0f0c29','#302b63']},
- {id:'ss',title:'The Secret of Secrets',year:2025,series:'Роберт Лэнгдон, 6',icon:'🧠',c:['#134e5e','#71b280']}
+ {id:'df',title:'Digital Fortress',year:1998,ser:0,icon:'🔐',c:['#0f2027','#2c5364']},
+ {id:'ad',title:'Angels & Demons',year:2000,ser:1,icon:'⚛️',c:['#42275a','#734b6d']},
+ {id:'dp',title:'Deception Point',year:2001,ser:0,icon:'🧊',c:['#1d4350','#a43931']},
+ {id:'dv',title:'The Da Vinci Code',year:2003,ser:2,icon:'🗝️',c:['#3a1c71','#d76d77']},
+ {id:'ls',title:'The Lost Symbol',year:2009,ser:3,icon:'🔺',c:['#232526','#8a6d3b']},
+ {id:'in',title:'Inferno',year:2013,ser:4,icon:'🔥',c:['#7f1d1d','#e65c00']},
+ {id:'or',title:'Origin',year:2017,ser:5,icon:'🤖',c:['#0f0c29','#302b63']},
+ {id:'ss',title:'The Secret of Secrets',year:2025,ser:6,icon:'🧠',c:['#134e5e','#71b280']}
 ];
 const LANGS={ru:'Русский',en:'English',kk:'Қазақша'};
-const FORMATS={hard:'Твёрдый переплёт',soft:'Мягкая обложка'};
-const STATUS={none:'Не читал',reading:'Читаю',read:'Прочитал'};
 const KEY='danbrown.v1';
 let state=load(), filter='all', query='';
 
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.books)return s}catch(e){}return{books:{}}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){alert('Не удалось сохранить данные в браузере')}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){alert(t('saveFail'))}}
 function data(id){return state.books[id]||(state.books[id]={status:'none',rating:0,notes:'',editions:[]})}
 function h(tag,attrs,...kids){const e=document.createElement(tag);for(const k in(attrs||{})){if(k==='class')e.className=attrs[k];else if(k.startsWith('on'))e.addEventListener(k.slice(2),attrs[k]);else if(attrs[k]!==undefined&&attrs[k]!==null)e.setAttribute(k,attrs[k])}for(const c of kids.flat()){if(c==null)continue;e.append(c.nodeType?c:document.createTextNode(c))}return e}
 function stars(n){return '★'.repeat(n)+'☆'.repeat(5-n)}
@@ -98,7 +183,7 @@ function resizeImage(file,cb){
   const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{
     const max=420,k=Math.min(1,max/Math.max(im.width,im.height));
     const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
-    c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',0.75))};im.onerror=()=>alert('Не удалось прочитать фото');im.src=r.result};r.readAsDataURL(file);
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',0.75))};im.onerror=()=>alert(t('photoFail'));im.src=r.result};r.readAsDataURL(file);
 }
 function guessLang(isbn){const d=isbn.replace(/[^0-9]/g,'');if(d.startsWith('9785'))return'ru';if(d.startsWith('978601')||d.startsWith('9789965'))return'kk';if(d.startsWith('9780')||d.startsWith('9781'))return'en';return null}
 async function lookupIsbn(isbn){
@@ -109,10 +194,10 @@ async function lookupIsbn(isbn){
 }
 async function scanBarcode(done,msg){
   const det=new BarcodeDetector({formats:['ean_13']});let stream;
-  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})}catch(e){msg.textContent='Нет доступа к камере';return}
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})}catch(e){msg.textContent=t('noCam');return}
   const v=h('video',{playsinline:'',autoplay:'',muted:'',style:'width:100%;border-radius:10px;margin-top:8px'});v.srcObject=stream;
   const stop=()=>{stream.getTracks().forEach(t=>t.stop());v.remove();cancel.remove()};
-  const cancel=h('button',{onclick:stop},'Отмена');
+  const cancel=h('button',{onclick:stop},t('cancel'));
   msg.after(v,cancel);try{await v.play()}catch(e){}
   const tick=async()=>{if(!v.isConnected)return;try{const r=await det.detect(v);const c=r.find(x=>/^97[89]/.test(x.rawValue));if(c){stop();done(c.rawValue);return}}catch(e){}setTimeout(tick,300)};tick();
 }
@@ -129,10 +214,10 @@ function render(){
   const owned=SEED.filter(b=>data(b.id).editions.length).length;
   const eds=SEED.reduce((n,b)=>n+data(b.id).editions.length,0);
   const read=SEED.filter(b=>data(b.id).status==='read').length;
-  document.getElementById('stats').textContent=`В коллекции ${owned} из ${SEED.length} романов · изданий: ${eds} · прочитано: ${read}`;
+  document.getElementById('stats').textContent=I18N[UL].stats(owned,SEED.length,eds,read);
   const list=document.getElementById('list');list.replaceChildren();
   const items=SEED.filter(matches);
-  if(!items.length)list.append(h('p',{class:'meta'},filter==='all'&&!query?'Ничего нет.':'Ничего не найдено. Фильтр показывает только те издания, которые ты добавил в карточке книги (нажми на книгу и выбери «Добавить издание»).'));
+  if(!items.length)list.append(h('p',{class:'meta'},filter==='all'&&!query?t('nothing'):t('notfound')));
   for(const b of items){
     const d=data(b.id);
     const langs=[...new Set(d.editions.map(e=>e.lang))].map(l=>h('span',{class:'tag ok'},LANGS[l]));
@@ -140,8 +225,8 @@ function render(){
       coverEl(b),
       h('div',null,
         h('h3',null,b.title),
-        h('div',{class:'meta'},`${b.year} · ${b.series}`),
-        h('div',{class:'tags'},langs.length?langs:h('span',{class:'tag'},'Нет издания'),h('span',{class:'tag'},STATUS[d.status]),d.rating?h('span',{class:'tag stars'},stars(d.rating)):null)
+        h('div',{class:'meta'},`${b.year} · ${seriesTxt(b)}`),
+        h('div',{class:'tags'},langs.length?langs:h('span',{class:'tag'},t('none')),h('span',{class:'tag'},STATUS[d.status]),d.rating?h('span',{class:'tag stars'},stars(d.rating)):null)
       ));
     list.append(card);
   }
@@ -149,54 +234,58 @@ function render(){
 function openBook(b){
   const d=data(b.id);const dlg=document.getElementById('dlg');
   const st=h('select',{onchange:e=>{d.status=e.target.value;save();render()}},Object.entries(STATUS).map(([k,v])=>h('option',{value:k,...(d.status===k?{selected:''}:{})},v)));
-  const rt=h('select',{onchange:e=>{d.rating=+e.target.value;save();render()}},[0,1,2,3,4,5].map(n=>h('option',{value:n,...(d.rating===n?{selected:''}:{})},n?stars(n):'Без оценки')));
-  const notes=h('textarea',{rows:3,placeholder:'Заметки: где куплена, подпись, состояние…',onchange:e=>{d.notes=e.target.value;save()}});notes.value=d.notes||'';
+  const rt=h('select',{onchange:e=>{d.rating=+e.target.value;save();render()}},[0,1,2,3,4,5].map(n=>h('option',{value:n,...(d.rating===n?{selected:''}:{})},n?stars(n):t('noRating'))));
+  const notes=h('textarea',{rows:3,placeholder:t('notesPh'),onchange:e=>{d.notes=e.target.value;save()}});notes.value=d.notes||'';
   const photoBox=h('div');
   function drawPhoto(){
     photoBox.replaceChildren();
     if(d.photo)photoBox.append(h('img',{class:'big',alt:b.title,src:d.photo}));
     const inp=h('input',{type:'file',accept:'image/*',hidden:'',onchange:e=>{const f=e.target.files[0];if(!f)return;resizeImage(f,url=>{d.photo=url;save();drawPhoto();render()})}});
     photoBox.append(inp,h('div',{class:'row'},
-      h('button',{onclick:()=>inp.click()},d.photo?'Заменить фото':'Сфотографировать или выбрать'),
-      d.photo?h('button',{class:'del',onclick:()=>{delete d.photo;save();drawPhoto();render()}},'Убрать фото'):null));
+      h('button',{onclick:()=>inp.click()},d.photo?t('photoRepl'):t('photoPick')),
+      d.photo?h('button',{class:'del',onclick:()=>{delete d.photo;save();drawPhoto();render()}},t('photoDel')):null));
   }
   drawPhoto();
   const edBox=h('div');
   function drawEds(){
     edBox.replaceChildren();
-    if(!d.editions.length)edBox.append(h('p',{class:'meta'},'Изданий пока нет. Добавь своё ниже.'));
+    if(!d.editions.length)edBox.append(h('p',{class:'meta'},t('noEds')));
     d.editions.forEach((e,i)=>edBox.append(h('div',{class:'ed'},
       h('b',null,`${LANGS[e.lang]} · ${FORMATS[e.format]}`),
-      h('div',{class:'meta'},[e.publisher,e.year,e.isbn&&('ISBN '+e.isbn)].filter(Boolean).join(' · ')||'без подробностей'),
-      h('button',{class:'del',onclick:()=>{if(confirm('Удалить это издание?')){d.editions.splice(i,1);save();drawEds();render()}}},'Удалить'))));
+      h('div',{class:'meta'},[e.publisher,e.year,e.isbn&&('ISBN '+e.isbn)].filter(Boolean).join(' · ')||t('noDetails')),
+      h('button',{class:'del',onclick:()=>{if(confirm(t('delConfirm'))){d.editions.splice(i,1);save();drawEds();render()}}},t('delEd')))));
   }
   drawEds();
   const f={lang:h('select',null,Object.entries(LANGS).map(([k,v])=>h('option',{value:k},v))),
     format:h('select',null,Object.entries(FORMATS).map(([k,v])=>h('option',{value:k},v))),
-    publisher:h('input',{placeholder:'Издательство'}),year:h('input',{placeholder:'Год',inputmode:'numeric'}),isbn:h('input',{placeholder:'ISBN',inputmode:'numeric'})};
+    publisher:h('input',{placeholder:t('pub')}),year:h('input',{placeholder:t('year'),inputmode:'numeric'}),isbn:h('input',{placeholder:'ISBN',inputmode:'numeric'})};
   const msg=h('div',{class:'meta'});
   const find=h('button',{onclick:async()=>{
-    const v=f.isbn.value.trim();if(!v){msg.textContent='Сначала введи ISBN (он на штрихкоде и на обороте титула).';return}
+    const v=f.isbn.value.trim();if(!v){msg.textContent=t('needIsbn');return}
     const g=guessLang(v);if(g)f.lang.value=g;
-    msg.textContent='Ищу…';
+    msg.textContent=t('searching');
     try{const r=await lookupIsbn(v);
-      if(!r){msg.textContent='В Open Library нет этого ISBN. Введи издательство и год вручную (они на обороте титульного листа).';return}
+      if(!r){msg.textContent=t('notIn');return}
       if(r.publisher)f.publisher.value=r.publisher;if(r.year)f.year.value=r.year;
-      msg.textContent='Найдено: '+(r.title||'без названия')+'. Проверь данные и нажми «Добавить издание».';
-    }catch(e){msg.textContent='Нет интернета или сервис недоступен.'}
-  }},'🔎 Найти по ISBN');
-  const scan=('BarcodeDetector' in window&&navigator.mediaDevices)?h('button',{onclick:()=>scanBarcode(code=>{f.isbn.value=code;find.click()},msg)},'📷 Штрихкод'):null;
+      msg.textContent=I18N[UL].found(r.title);
+    }catch(e){msg.textContent=t('noNet')}
+  }},t('find'));
+  const scan=('BarcodeDetector' in window&&navigator.mediaDevices)?h('button',{onclick:()=>scanBarcode(code=>{f.isbn.value=code;find.click()},msg)},t('scan')):null;
   const add=h('button',{class:'pri',onclick:()=>{
     d.editions.push({lang:f.lang.value,format:f.format.value,publisher:f.publisher.value.trim(),year:f.year.value.trim(),isbn:f.isbn.value.trim()});
-    save();f.publisher.value=f.year.value=f.isbn.value='';drawEds();render()}},'Добавить издание');
+    save();f.publisher.value=f.year.value=f.isbn.value='';drawEds();render()}},t('add'));
   dlg.replaceChildren(
-    h('h2',null,b.title),h('div',{class:'meta'},`${b.year} · ${b.series}`),
-    h('label',null,'Фото моей обложки'),photoBox,
-    h('label',null,'Статус'),st,h('label',null,'Оценка'),rt,
-    h('label',null,'Мои издания'),edBox,
-    h('label',null,'Добавить издание'),h('div',{class:'row'},f.lang,f.format),f.publisher,h('div',{class:'row'},f.year,f.isbn),h('div',{class:'row'},find,scan),msg,h('p',null,add),
-    h('label',null,'Заметки'),notes,
-    h('p',null,h('button',{onclick:()=>dlg.close()},'Закрыть')));
+    h('div',{class:'hero',style:`background:linear-gradient(135deg,${b.c[0]},${b.c[1]})`},h('h2',null,b.icon+' '+b.title),h('div',{class:'meta'},`${b.year} · ${seriesTxt(b)}`),h('div',{class:'tl',style:'color:#ffffffcc'},info(b).tl)),
+    h('div',{class:'sec'},t('about')),h('p',{class:'sum'},info(b).sum),
+    h('div',{class:'sec'},t('chars')),h('div',{class:'chars'},info(b).ch.map(c=>h('div',{class:'ch'},avatar(c[0]),h('div',null,h('b',null,c[0]),h('span',null,c[1]))))),
+    h('div',{class:'sec'},t('author')),h('p',{class:'sum'},h('b',null,AUTH[UL].name+'. '),AUTH[UL].bio),h('div',{class:'links'},AUTH[UL].links.map(l=>h('a',{href:l[1],target:'_blank',rel:'noopener'},l[0]))),
+    h('div',{class:'sec'},t('mine')),
+    h('label',null,t('lPhoto')),photoBox,
+    h('label',null,t('lStatus')),st,h('label',null,t('lRating')),rt,
+    h('label',null,t('lEds')),edBox,
+    h('label',null,t('lAdd')),h('div',{class:'row'},f.lang,f.format),f.publisher,h('div',{class:'row'},f.year,f.isbn),h('div',{class:'row'},find,scan),msg,h('p',null,add),
+    h('label',null,t('lNotes')),notes,
+    h('p',null,h('button',{onclick:()=>dlg.close()},t('close'))));
   dlg.showModal();
 }
 document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{filter=c.dataset.f;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c));render()}));
@@ -206,7 +295,18 @@ document.getElementById('exp').addEventListener('click',()=>{
 document.getElementById('imp').addEventListener('click',()=>document.getElementById('file').click());
 document.getElementById('file').addEventListener('change',e=>{
   const fl=e.target.files[0];if(!fl)return;const r=new FileReader();
-  r.onload=()=>{try{const s=JSON.parse(r.result);if(!s.books)throw 0;if(confirm('Заменить текущие данные загруженной копией?')){state=s;save();render()}}catch(x){alert('Файл не похож на копию коллекции')}};r.readAsText(fl);e.target.value=''});
+  r.onload=()=>{try{const s=JSON.parse(r.result);if(!s.books)throw 0;if(confirm(t('impConfirm'))){state=s;save();render()}}catch(x){alert(t('impBad'))}};r.readAsText(fl);e.target.value=''});
+function applyStatic(){
+  document.title=t('title');document.documentElement.lang=UL==='kk'?'kk':UL;
+  document.getElementById('h1').textContent='📚 '+t('title');
+  document.getElementById('q').placeholder=t('search');
+  document.getElementById('c_all').textContent=t('all');document.getElementById('c_none').textContent=t('none');
+  document.getElementById('exp').textContent=t('exp');document.getElementById('imp').textContent=t('imp');
+  document.querySelectorAll('#lang button').forEach(x=>x.classList.toggle('on',x.dataset.l===UL));
+}
+function setLang(l){UL=l;try{localStorage.setItem('danbrown.ui',l)}catch(e){}dicts();applyStatic();render()}
+document.querySelectorAll('#lang button').forEach(x=>x.addEventListener('click',()=>setLang(x.dataset.l)));
+applyStatic();
 render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>

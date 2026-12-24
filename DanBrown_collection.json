@@ -1,0 +1,116 @@
+{
+ "books": {
+  "df": {
+   "status": "none",
+   "rating": 0,
+   "notes": "",
+   "editions": [
+    {
+     "lang": "en",
+     "format": "soft",
+     "publisher": "",
+     "year": "",
+     "isbn": "9780552159739"
+    }
+   ]
+  },
+  "ad": {
+   "status": "none",
+   "rating": 0,
+   "notes": "",
+   "editions": [
+    {
+     "lang": "en",
+     "format": "soft",
+     "publisher": "",
+     "year": "",
+     "isbn": "9780552160896"
+    }
+   ]
+  },
+  "dp": {
+   "status": "none",
+   "rating": 0,
+   "notes": "",
+   "editions": [
+    {
+     "lang": "en",
+     "format": "soft",
+     "publisher": "",
+     "year": "",
+     "isbn": "9780552159722"
+    }
+   ]
+  },
+  "dv": {
+   "status": "none",
+   "rating": 0,
+   "notes": "",
+   "editions": [
+    {
+     "lang": "en",
+     "format": "soft",
+     "publisher": "",
+     "year": "",
+     "isbn": "9780552159715"
+    }
+   ]
+  },
+  "in": {
+   "status": "none",
+   "rating": 0,
+   "notes": "",
+   "editions": [
+    {
+     "lang": "en",
+     "format": "hard",
+     "publisher": "",
+     "year": "",
+     "isbn": "9780593072493"
+    }
+   ]
+  },
+  "or": {
+   "status": "none",
+   "rating": 0,
+   "notes": "",
+   "editions": [
+    {
+     "lang": "en",
+     "format": "hard",
+     "publisher": "",
+     "year": "",
+     "isbn": "9780593078754"
+    }
+   ]
+  },
+  "ss": {
+   "status": "none",
+   "rating": 0,
+   "notes": "",
+   "editions": [
+    {
+     "lang": "en",
+     "format": "soft",
+     "publisher": "",
+     "year": "",
+     "isbn": "9780552178013"
+    }
+   ]
+  },
+  "ls": {
+   "status": "none",
+   "rating": 0,
+   "notes": "",
+   "editions": [
+    {
+     "lang": "en",
+     "format": "soft",
+     "publisher": "",
+     "year": "",
+     "isbn": "9780552149525"
+    }
+   ]
+  }
+ }
+}
