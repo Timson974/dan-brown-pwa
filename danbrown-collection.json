@@ -1,0 +1,60 @@
+{
+  "books": {
+    "df": {
+      "status": "none",
+      "rating": 0,
+      "notes": "",
+      "editions": [
+        {
+          "lang": "ru",
+          "format": "hard",
+          "publisher": "",
+          "year": "",
+          "isbn": ""
+        }
+      ]
+    },
+    "ad": {
+      "status": "none",
+      "rating": 0,
+      "notes": "",
+      "editions": []
+    },
+    "dp": {
+      "status": "none",
+      "rating": 0,
+      "notes": "",
+      "editions": []
+    },
+    "dv": {
+      "status": "none",
+      "rating": 0,
+      "notes": "",
+      "editions": []
+    },
+    "ls": {
+      "status": "none",
+      "rating": 0,
+      "notes": "",
+      "editions": []
+    },
+    "in": {
+      "status": "none",
+      "rating": 0,
+      "notes": "",
+      "editions": []
+    },
+    "or": {
+      "status": "none",
+      "rating": 0,
+      "notes": "",
+      "editions": []
+    },
+    "ss": {
+      "status": "none",
+      "rating": 0,
+      "notes": "",
+      "editions": []
+    }
+  }
+}
