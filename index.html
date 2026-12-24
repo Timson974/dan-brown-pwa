@@ -312,9 +312,9 @@ function openBook(b){
   dlg.replaceChildren(
     h('div',{class:'lang dl'},['ru','en','kk'].map(l=>h('button',{class:UL===l?'on':'',onclick:()=>{setLang(l);openBook(b)}},{ru:'RU',en:'EN',kk:'ҚАЗ'}[l]))),
     h('div',{class:'hero',style:`background:linear-gradient(135deg,${b.c[0]},${b.c[1]})`},h('h2',null,b.icon+' '+b.title),h('div',{class:'meta'},`${b.year} · ${seriesTxt(b)}`),h('div',{class:'tl',style:'color:#ffffffcc'},info(b).tl)),
-    h('div',{class:'sec'},t('about')),h('p',{class:'sum'},info(b).sum),speakBlock(b),
+    h('div',{class:'sec'},t('about')),h('p',{class:'sum'},info(b).sum),(speakBlock(b)||document.createDocumentFragment()),
     h('div',{class:'sec'},t('chars')),h('div',{class:'chars'},info(b).ch.map(c=>h('div',{class:'ch'},avatar(c[0]),h('div',null,h('b',null,c[0]),h('span',null,c[1]))))),
-    filmBlock(b),audioBlock(b),h('div',{class:'sec'},t('author')),h('p',{class:'sum'},h('b',null,AUTH[UL].name+'. '),AUTH[UL].bio),h('div',{class:'links'},AUTH[UL].links.map(l=>h('a',{href:l[1],target:'_blank',rel:'noopener'},l[0]))),
+    filmBlock(b)||document.createDocumentFragment(),audioBlock(b),h('div',{class:'sec'},t('author')),h('p',{class:'sum'},h('b',null,AUTH[UL].name+'. '),AUTH[UL].bio),h('div',{class:'links'},AUTH[UL].links.map(l=>h('a',{href:l[1],target:'_blank',rel:'noopener'},l[0]))),
     h('div',{class:'sec'},t('mine')),
     h('label',null,t('lPhoto')),photoBox,
     h('label',null,t('lStatus')),st,h('label',null,t('lRating')),rt,
