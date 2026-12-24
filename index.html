@@ -57,6 +57,7 @@ header{background:linear-gradient(135deg,#1f2a44,#3b2f5e)!important;box-shadow:0
 .links{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.links a{color:var(--accent);border:1px solid var(--line);border-radius:8px;padding:6px 10px;text-decoration:none;font-size:14px}
 .tl{font-size:13px;color:var(--muted);font-style:italic;margin:2px 0 0}
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px}.lang{display:flex;gap:4px}.lang button{background:#ffffff1f;color:#fff;border:1px solid #ffffff55;padding:4px 9px;border-radius:999px;font-size:13px}.lang button.on{background:#fff;color:#1f2a44;font-weight:700}
+.lang.dl{justify-content:flex-end;margin-bottom:8px}.lang.dl button{background:var(--card);color:var(--ink);border:1px solid var(--line)}.lang.dl button.on{background:var(--accent);color:var(--bg);font-weight:700}
 </style>
 </head>
 <body>
@@ -65,9 +66,9 @@ header{background:linear-gradient(135deg,#1f2a44,#3b2f5e)!important;box-shadow:0
   <div class="bar">
     <input id="q" type="search">
     <button class="chip on" data-f="all" id="c_all">Все</button>
-    <button class="chip" data-f="ru">Русский</button>
-    <button class="chip" data-f="en">English</button>
-    <button class="chip" data-f="kk">Қазақша</button>
+    <button class="chip" data-f="ru" id="c_ru">Русский</button>
+    <button class="chip" data-f="en" id="c_en">English</button>
+    <button class="chip" data-f="kk" id="c_kk">Қазақша</button>
     <button class="chip" data-f="none" id="c_none">Нет издания</button>
   </div>
   <div id="list"></div>
@@ -125,7 +126,7 @@ function filmBlock(b){const f=FILMS[b.id];if(!f)return null;const n=x=>UL==='en'
  return h('div',null,h('div',{class:'sec'},t('film')),h('p',{class:'sum'},line),h('div',{class:'links'},h('a',{href:'https://www.youtube.com/results?search_query='+encodeURIComponent(f.q),target:'_blank',rel:'noopener'},t('trailer'))))}
 function info(b){return INFO_L[UL][b.id]}
 const I18N={
-ru:{title:'Dan Brown — моя коллекция',film:'Экранизация',kFilm:'Фильм',kTv:'Сериал',dir:'реж.',star:'Лэнгдон',trailer:'▶ Трейлер на YouTube',search:'Поиск по названию, издательству, ISBN',all:'Все',none:'Нет издания',exp:'Сохранить копию (JSON)',imp:'Загрузить копию',
+ru:{title:'Dan Brown — моя коллекция',ln:{ru:'Русский',en:'Английский',kk:'Казахский'},film:'Экранизация',kFilm:'Фильм',kTv:'Сериал',dir:'реж.',star:'Лэнгдон',trailer:'▶ Трейлер на YouTube',search:'Поиск по названию, издательству, ISBN',all:'Все',none:'Нет издания',exp:'Сохранить копию (JSON)',imp:'Загрузить копию',
  stats:(a,b,c,d)=>`В коллекции ${a} из ${b} романов · изданий: ${c} · прочитано: ${d}`,nothing:'Ничего нет.',notfound:'Ничего не найдено. Фильтр показывает только те издания, которые ты добавил в карточке книги (нажми на книгу и выбери «Добавить издание»).',
  standalone:'Отдельный роман',langdon:'Роберт Лэнгдон',hard:'Твёрдый переплёт',soft:'Мягкая обложка',s_none:'Не читал',s_reading:'Читаю',s_read:'Прочитал',
  noRating:'Без оценки',notesPh:'Заметки: где куплена, подпись, состояние…',photoRepl:'Заменить фото',photoPick:'Сфотографировать или выбрать',photoDel:'Убрать фото',
@@ -134,7 +135,7 @@ ru:{title:'Dan Brown — моя коллекция',film:'Экранизация
  found:t=>'Найдено: '+(t||'без названия')+'. Проверь данные и нажми «Добавить издание».',noNet:'Нет интернета или сервис недоступен.',find:'🔎 Найти по ISBN',scan:'📷 Штрихкод',add:'Добавить издание',
  about:'О чём книга',chars:'Герои',author:'Автор',mine:'Моя копия',lPhoto:'Фото моей обложки',lStatus:'Статус',lRating:'Оценка',lEds:'Мои издания',lAdd:'Добавить издание',lNotes:'Заметки',close:'Закрыть',
  saveFail:'Не удалось сохранить данные в браузере',photoFail:'Не удалось прочитать фото',noCam:'Нет доступа к камере',cancel:'Отмена',impConfirm:'Заменить текущие данные загруженной копией?',impBad:'Файл не похож на копию коллекции'},
-en:{title:'Dan Brown — my collection',film:'Adaptation',kFilm:'Film',kTv:'TV series',dir:'dir.',star:'Langdon',trailer:'▶ Trailer on YouTube',search:'Search by title, publisher, ISBN',all:'All',none:'No edition',exp:'Save backup (JSON)',imp:'Load backup',
+en:{title:'Dan Brown — my collection',ln:{ru:'Russian',en:'English',kk:'Kazakh'},film:'Adaptation',kFilm:'Film',kTv:'TV series',dir:'dir.',star:'Langdon',trailer:'▶ Trailer on YouTube',search:'Search by title, publisher, ISBN',all:'All',none:'No edition',exp:'Save backup (JSON)',imp:'Load backup',
  stats:(a,b,c,d)=>`In collection: ${a} of ${b} novels · editions: ${c} · read: ${d}`,nothing:'Nothing here.',notfound:'Nothing found. The filter shows only editions you have added in the book card (tap a book and choose “Add edition”).',
  standalone:'Standalone novel',langdon:'Robert Langdon',hard:'Hardcover',soft:'Paperback',s_none:'Not read',s_reading:'Reading',s_read:'Read',
  noRating:'No rating',notesPh:'Notes: where bought, signature, condition…',photoRepl:'Replace photo',photoPick:'Take or choose a photo',photoDel:'Remove photo',
@@ -143,7 +144,7 @@ en:{title:'Dan Brown — my collection',film:'Adaptation',kFilm:'Film',kTv:'TV s
  found:t=>'Found: '+(t||'untitled')+'. Check the details and press “Add edition”.',noNet:'No internet or the service is unavailable.',find:'🔎 Find by ISBN',scan:'📷 Barcode',add:'Add edition',
  about:'About the book',chars:'Characters',author:'Author',mine:'My copy',lPhoto:'Photo of my cover',lStatus:'Status',lRating:'Rating',lEds:'My editions',lAdd:'Add edition',lNotes:'Notes',close:'Close',
  saveFail:'Could not save data in the browser',photoFail:'Could not read the photo',noCam:'No camera access',cancel:'Cancel',impConfirm:'Replace current data with the loaded backup?',impBad:'This file does not look like a collection backup'},
-kk:{title:'Dan Brown — менің жинағым',film:'Экрандалуы',kFilm:'Фильм',kTv:'Сериал',dir:'реж.',star:'Лэнгдон',trailer:'▶ YouTube-тағы трейлер',search:'Атауы, баспасы, ISBN бойынша іздеу',all:'Барлығы',none:'Басылымы жоқ',exp:'Көшірмені сақтау (JSON)',imp:'Көшірмені жүктеу',
+kk:{title:'Dan Brown — менің жинағым',ln:{ru:'Орысша',en:'Ағылшынша',kk:'Қазақша'},film:'Экрандалуы',kFilm:'Фильм',kTv:'Сериал',dir:'реж.',star:'Лэнгдон',trailer:'▶ YouTube-тағы трейлер',search:'Атауы, баспасы, ISBN бойынша іздеу',all:'Барлығы',none:'Басылымы жоқ',exp:'Көшірмені сақтау (JSON)',imp:'Көшірмені жүктеу',
  stats:(a,b,c,d)=>`Жинақта ${b} романның ${a}-і · басылымдар: ${c} · оқылғаны: ${d}`,nothing:'Ештеңе жоқ.',notfound:'Ештеңе табылмады. Сүзгі тек кітап карточкасында өзің қосқан басылымдарды көрсетеді (кітапты басып, «Басылым қосу» таңда).',
  standalone:'Жеке роман',langdon:'Роберт Лэнгдон',hard:'Қатты мұқаба',soft:'Жұмсақ мұқаба',s_none:'Оқымаған',s_reading:'Оқып жатырмын',s_read:'Оқыдым',
  noRating:'Бағасыз',notesPh:'Жазбалар: қайдан алынды, қолтаңба, күйі…',photoRepl:'Фотоны ауыстыру',photoPick:'Суретке түсіру немесе таңдау',photoDel:'Фотоны жою',
@@ -156,8 +157,8 @@ kk:{title:'Dan Brown — менің жинағым',film:'Экрандалуы',
 let UL='ru';try{UL=localStorage.getItem('danbrown.ui')||'ru'}catch(e){}
 const t=k=>I18N[UL][k];
 const seriesTxt=b=>b.ser?`${t('langdon')}, ${b.ser}`:t('standalone');
-let FORMATS,STATUS;
-function dicts(){FORMATS={hard:t('hard'),soft:t('soft')};STATUS={none:t('s_none'),reading:t('s_reading'),read:t('s_read')}}
+let FORMATS,STATUS,LANGS;
+function dicts(){LANGS=I18N[UL].ln;FORMATS={hard:t('hard'),soft:t('soft')};STATUS={none:t('s_none'),reading:t('s_reading'),read:t('s_read')}}
 dicts();
 function avatar(n){let x=0;for(const c of n)x=(x*31+c.charCodeAt(0))%360;const ini=n.split(' ').map(w=>w[0]).slice(0,2).join('');return h('div',{class:'av',style:`background:hsl(${x} 45% 38%)`},ini)}
 const SEED=[
@@ -170,7 +171,6 @@ const SEED=[
  {id:'or',title:'Origin',year:2017,ser:5,icon:'🤖',c:['#0f0c29','#302b63']},
  {id:'ss',title:'The Secret of Secrets',year:2025,ser:6,icon:'🧠',c:['#134e5e','#71b280']}
 ];
-const LANGS={ru:'Русский',en:'English',kk:'Қазақша'};
 const KEY='danbrown.v1';
 let state=load(), filter='all', query='';
 
@@ -283,6 +283,7 @@ function openBook(b){
     d.editions.push({lang:f.lang.value,format:f.format.value,publisher:f.publisher.value.trim(),year:f.year.value.trim(),isbn:f.isbn.value.trim()});
     save();f.publisher.value=f.year.value=f.isbn.value='';drawEds();render()}},t('add'));
   dlg.replaceChildren(
+    h('div',{class:'lang dl'},['ru','en','kk'].map(l=>h('button',{class:UL===l?'on':'',onclick:()=>{setLang(l);openBook(b)}},{ru:'RU',en:'EN',kk:'ҚАЗ'}[l]))),
     h('div',{class:'hero',style:`background:linear-gradient(135deg,${b.c[0]},${b.c[1]})`},h('h2',null,b.icon+' '+b.title),h('div',{class:'meta'},`${b.year} · ${seriesTxt(b)}`),h('div',{class:'tl',style:'color:#ffffffcc'},info(b).tl)),
     h('div',{class:'sec'},t('about')),h('p',{class:'sum'},info(b).sum),
     h('div',{class:'sec'},t('chars')),h('div',{class:'chars'},info(b).ch.map(c=>h('div',{class:'ch'},avatar(c[0]),h('div',null,h('b',null,c[0]),h('span',null,c[1]))))),
@@ -294,7 +295,7 @@ function openBook(b){
     h('label',null,t('lAdd')),h('div',{class:'row'},f.lang,f.format),f.publisher,h('div',{class:'row'},f.year,f.isbn),h('div',{class:'row'},find,scan),msg,h('p',null,add),
     h('label',null,t('lNotes')),notes,
     h('p',null,h('button',{onclick:()=>dlg.close()},t('close'))));
-  dlg.showModal();
+  if(!dlg.open)dlg.showModal();
 }
 document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{filter=c.dataset.f;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c));render()}));
 document.getElementById('q').addEventListener('input',e=>{query=e.target.value.trim().toLowerCase();render()});
@@ -308,7 +309,7 @@ function applyStatic(){
   document.title=t('title');document.documentElement.lang=UL==='kk'?'kk':UL;
   document.getElementById('h1').textContent='📚 '+t('title');
   document.getElementById('q').placeholder=t('search');
-  document.getElementById('c_all').textContent=t('all');document.getElementById('c_none').textContent=t('none');
+  document.getElementById('c_all').textContent=t('all');['ru','en','kk'].forEach(l=>document.getElementById('c_'+l).textContent=LANGS[l]);document.getElementById('c_none').textContent=t('none');
   document.getElementById('exp').textContent=t('exp');document.getElementById('imp').textContent=t('imp');
   document.querySelectorAll('#lang button').forEach(x=>x.classList.toggle('on',x.dataset.l===UL));
 }
