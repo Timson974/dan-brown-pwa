@@ -121,12 +121,34 @@ dv:{k:'f',y:2006,d:['Ron Howard','Рон Ховард'],a:['Tom Hanks','Том �
 ad:{k:'f',y:2009,d:['Ron Howard','Рон Ховард'],a:['Tom Hanks','Том Хэнкс'],q:'Angels and Demons 2009 trailer'},
 in:{k:'f',y:2016,d:['Ron Howard','Рон Ховард'],a:['Tom Hanks','Том Хэнкс'],q:'Inferno 2016 film trailer'},
 ls:{k:'t',y:2021,d:null,a:['Ashley Zukerman','Эшли Зукерман'],q:'The Lost Symbol Peacock series trailer'}};
+const VOICE={ru:'ru-RU',en:'en-GB',kk:'kk-KZ'};
+function stopSpeech(){try{speechSynthesis.cancel()}catch(e){}}
+function speakBlock(b){
+  if(!('speechSynthesis' in window))return null;
+  const msg=h('div',{class:'meta'});
+  const btn=h('button',null,t('listen'));
+  let on=false;
+  btn.onclick=()=>{
+    if(on){stopSpeech();on=false;btn.textContent=t('listen');return}
+    const code=VOICE[UL];
+    const voices=speechSynthesis.getVoices();
+    const v=voices.find(x=>x.lang.replace('_','-').toLowerCase().startsWith(code.slice(0,2)));
+    if(voices.length&&!v){msg.textContent=t('noVoice');return}
+    msg.textContent='';stopSpeech();
+    const i=info(b);
+    const u=new SpeechSynthesisUtterance(b.title+'. '+i.tl+'. '+i.sum);
+    u.lang=code;if(v)u.voice=v;
+    u.onend=u.onerror=()=>{on=false;btn.textContent=t('listen')};
+    speechSynthesis.speak(u);on=true;btn.textContent=t('stop');
+  };
+  return h('div',null,h('div',{class:'row',style:'margin-top:8px'},btn),msg);
+}
 function filmBlock(b){const f=FILMS[b.id];if(!f)return null;const n=x=>UL==='en'?x[0]:x[1];
  const line=[(f.k==='f'?t('kFilm'):t('kTv'))+', '+f.y,f.d?t('dir')+' '+n(f.d):null,t('star')+': '+n(f.a)].filter(Boolean).join(' · ');
  return h('div',null,h('div',{class:'sec'},t('film')),h('p',{class:'sum'},line),h('div',{class:'links'},h('a',{href:'https://www.youtube.com/results?search_query='+encodeURIComponent(f.q),target:'_blank',rel:'noopener'},t('trailer'))))}
 function info(b){return INFO_L[UL][b.id]}
 const I18N={
-ru:{title:'Dan Brown — моя коллекция',ln:{ru:'Русский',en:'Английский',kk:'Казахский'},film:'Экранизация',kFilm:'Фильм',kTv:'Сериал',dir:'реж.',star:'Лэнгдон',trailer:'▶ Трейлер на YouTube',search:'Поиск по названию, издательству, ISBN',all:'Все',none:'Нет издания',exp:'Сохранить копию (JSON)',imp:'Загрузить копию',
+ru:{title:'Dan Brown — моя коллекция',ln:{ru:'Русский',en:'Английский',kk:'Казахский'},film:'Экранизация',kFilm:'Фильм',kTv:'Сериал',dir:'реж.',star:'Лэнгдон',trailer:'▶ Трейлер на YouTube',listen:'🔊 Слушать кратко',stop:'⏹ Остановить',noVoice:'На этом устройстве нет голоса для этого языка. Установи его в настройках телефона (синтез речи).',search:'Поиск по названию, издательству, ISBN',all:'Все',none:'Нет издания',exp:'Сохранить копию (JSON)',imp:'Загрузить копию',
  stats:(a,b,c,d)=>`В коллекции ${a} из ${b} романов · изданий: ${c} · прочитано: ${d}`,nothing:'Ничего нет.',notfound:'Ничего не найдено. Фильтр показывает только те издания, которые ты добавил в карточке книги (нажми на книгу и выбери «Добавить издание»).',
  standalone:'Отдельный роман',langdon:'Роберт Лэнгдон',hard:'Твёрдый переплёт',soft:'Мягкая обложка',s_none:'Не читал',s_reading:'Читаю',s_read:'Прочитал',
  noRating:'Без оценки',notesPh:'Заметки: где куплена, подпись, состояние…',photoRepl:'Заменить фото',photoPick:'Сфотографировать или выбрать',photoDel:'Убрать фото',
@@ -135,7 +157,7 @@ ru:{title:'Dan Brown — моя коллекция',ln:{ru:'Русский',en:'
  found:t=>'Найдено: '+(t||'без названия')+'. Проверь данные и нажми «Добавить издание».',noNet:'Нет интернета или сервис недоступен.',find:'🔎 Найти по ISBN',scan:'📷 Штрихкод',add:'Добавить издание',
  about:'О чём книга',chars:'Герои',author:'Автор',mine:'Моя копия',lPhoto:'Фото моей обложки',lStatus:'Статус',lRating:'Оценка',lEds:'Мои издания',lAdd:'Добавить издание',lNotes:'Заметки',close:'Закрыть',
  saveFail:'Не удалось сохранить данные в браузере',photoFail:'Не удалось прочитать фото',noCam:'Нет доступа к камере',cancel:'Отмена',impConfirm:'Заменить текущие данные загруженной копией?',impBad:'Файл не похож на копию коллекции'},
-en:{title:'Dan Brown — my collection',ln:{ru:'Russian',en:'English',kk:'Kazakh'},film:'Adaptation',kFilm:'Film',kTv:'TV series',dir:'dir.',star:'Langdon',trailer:'▶ Trailer on YouTube',search:'Search by title, publisher, ISBN',all:'All',none:'No edition',exp:'Save backup (JSON)',imp:'Load backup',
+en:{title:'Dan Brown — my collection',ln:{ru:'Russian',en:'English',kk:'Kazakh'},film:'Adaptation',kFilm:'Film',kTv:'TV series',dir:'dir.',star:'Langdon',trailer:'▶ Trailer on YouTube',listen:'🔊 Listen to summary',stop:'⏹ Stop',noVoice:'This device has no voice for this language. Install one in the phone settings (text-to-speech).',search:'Search by title, publisher, ISBN',all:'All',none:'No edition',exp:'Save backup (JSON)',imp:'Load backup',
  stats:(a,b,c,d)=>`In collection: ${a} of ${b} novels · editions: ${c} · read: ${d}`,nothing:'Nothing here.',notfound:'Nothing found. The filter shows only editions you have added in the book card (tap a book and choose “Add edition”).',
  standalone:'Standalone novel',langdon:'Robert Langdon',hard:'Hardcover',soft:'Paperback',s_none:'Not read',s_reading:'Reading',s_read:'Read',
  noRating:'No rating',notesPh:'Notes: where bought, signature, condition…',photoRepl:'Replace photo',photoPick:'Take or choose a photo',photoDel:'Remove photo',
@@ -144,7 +166,7 @@ en:{title:'Dan Brown — my collection',ln:{ru:'Russian',en:'English',kk:'Kazakh
  found:t=>'Found: '+(t||'untitled')+'. Check the details and press “Add edition”.',noNet:'No internet or the service is unavailable.',find:'🔎 Find by ISBN',scan:'📷 Barcode',add:'Add edition',
  about:'About the book',chars:'Characters',author:'Author',mine:'My copy',lPhoto:'Photo of my cover',lStatus:'Status',lRating:'Rating',lEds:'My editions',lAdd:'Add edition',lNotes:'Notes',close:'Close',
  saveFail:'Could not save data in the browser',photoFail:'Could not read the photo',noCam:'No camera access',cancel:'Cancel',impConfirm:'Replace current data with the loaded backup?',impBad:'This file does not look like a collection backup'},
-kk:{title:'Dan Brown — менің жинағым',ln:{ru:'Орысша',en:'Ағылшынша',kk:'Қазақша'},film:'Экрандалуы',kFilm:'Фильм',kTv:'Сериал',dir:'реж.',star:'Лэнгдон',trailer:'▶ YouTube-тағы трейлер',search:'Атауы, баспасы, ISBN бойынша іздеу',all:'Барлығы',none:'Басылымы жоқ',exp:'Көшірмені сақтау (JSON)',imp:'Көшірмені жүктеу',
+kk:{title:'Dan Brown — менің жинағым',ln:{ru:'Орысша',en:'Ағылшынша',kk:'Қазақша'},film:'Экрандалуы',kFilm:'Фильм',kTv:'Сериал',dir:'реж.',star:'Лэнгдон',trailer:'▶ YouTube-тағы трейлер',listen:'🔊 Қысқаша тыңдау',stop:'⏹ Тоқтату',noVoice:'Бұл құрылғыда осы тілге арналған дауыс жоқ. Телефон баптауларынан (сөйлеу синтезі) орнат.',search:'Атауы, баспасы, ISBN бойынша іздеу',all:'Барлығы',none:'Басылымы жоқ',exp:'Көшірмені сақтау (JSON)',imp:'Көшірмені жүктеу',
  stats:(a,b,c,d)=>`Жинақта ${b} романның ${a}-і · басылымдар: ${c} · оқылғаны: ${d}`,nothing:'Ештеңе жоқ.',notfound:'Ештеңе табылмады. Сүзгі тек кітап карточкасында өзің қосқан басылымдарды көрсетеді (кітапты басып, «Басылым қосу» таңда).',
  standalone:'Жеке роман',langdon:'Роберт Лэнгдон',hard:'Қатты мұқаба',soft:'Жұмсақ мұқаба',s_none:'Оқымаған',s_reading:'Оқып жатырмын',s_read:'Оқыдым',
  noRating:'Бағасыз',notesPh:'Жазбалар: қайдан алынды, қолтаңба, күйі…',photoRepl:'Фотоны ауыстыру',photoPick:'Суретке түсіру немесе таңдау',photoDel:'Фотоны жою',
@@ -240,6 +262,7 @@ function render(){
   }
 }
 function openBook(b){
+  stopSpeech();
   const d=data(b.id);const dlg=document.getElementById('dlg');
   const st=h('select',{onchange:e=>{d.status=e.target.value;save();render()}},Object.entries(STATUS).map(([k,v])=>h('option',{value:k,...(d.status===k?{selected:''}:{})},v)));
   const rt=h('select',{onchange:e=>{d.rating=+e.target.value;save();render()}},[0,1,2,3,4,5].map(n=>h('option',{value:n,...(d.rating===n?{selected:''}:{})},n?stars(n):t('noRating'))));
@@ -285,7 +308,7 @@ function openBook(b){
   dlg.replaceChildren(
     h('div',{class:'lang dl'},['ru','en','kk'].map(l=>h('button',{class:UL===l?'on':'',onclick:()=>{setLang(l);openBook(b)}},{ru:'RU',en:'EN',kk:'ҚАЗ'}[l]))),
     h('div',{class:'hero',style:`background:linear-gradient(135deg,${b.c[0]},${b.c[1]})`},h('h2',null,b.icon+' '+b.title),h('div',{class:'meta'},`${b.year} · ${seriesTxt(b)}`),h('div',{class:'tl',style:'color:#ffffffcc'},info(b).tl)),
-    h('div',{class:'sec'},t('about')),h('p',{class:'sum'},info(b).sum),
+    h('div',{class:'sec'},t('about')),h('p',{class:'sum'},info(b).sum),speakBlock(b),
     h('div',{class:'sec'},t('chars')),h('div',{class:'chars'},info(b).ch.map(c=>h('div',{class:'ch'},avatar(c[0]),h('div',null,h('b',null,c[0]),h('span',null,c[1]))))),
     filmBlock(b),h('div',{class:'sec'},t('author')),h('p',{class:'sum'},h('b',null,AUTH[UL].name+'. '),AUTH[UL].bio),h('div',{class:'links'},AUTH[UL].links.map(l=>h('a',{href:l[1],target:'_blank',rel:'noopener'},l[0]))),
     h('div',{class:'sec'},t('mine')),
@@ -316,6 +339,7 @@ function applyStatic(){
 function setLang(l){UL=l;try{localStorage.setItem('danbrown.ui',l)}catch(e){}dicts();applyStatic();render()}
 document.querySelectorAll('#lang button').forEach(x=>x.addEventListener('click',()=>setLang(x.dataset.l)));
 applyStatic();
+document.getElementById('dlg').addEventListener('close',stopSpeech);
 render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
